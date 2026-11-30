@@ -5,6 +5,11 @@ import plotly.express as px
 import streamlit as st
 
 from vice_intel.data_loader import load_validated_dataset
+from vice_intel.news_analytics import (
+    count_articles_by_day,
+    count_articles_by_publisher,
+)
+from vice_intel.news_processing import validate_news_dataframe
 from vice_intel.sentiment import analyze_sentiment
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -203,3 +208,79 @@ st.download_button(
 st.divider()
 
 st.markdown("**VICE INTEL** | Open-source GTA VI Data Science Platform")
+
+# --- Real GTA VI News Analytics ---
+
+st.divider()
+st.header("📰 GTA VI News Intelligence")
+
+st.caption(
+    "News metadata from GDELT. This section is separate "
+    "from the synthetic sentiment demo above."
+)
+
+news_directory = Path("data/processed/gdelt")
+
+news_files = (
+    sorted(news_directory.glob("gta6_news_*.csv")) if news_directory.exists() else []
+)
+
+if not news_files:
+    st.info(
+        "No collected news dataset is available yet. "
+        "The news collector is ready, but GDELT has "
+        "been rate-limiting live requests."
+    )
+else:
+    latest_news_file = news_files[-1]
+    news_df = pd.read_csv(
+        latest_news_file,
+        parse_dates=["seendate", "collected_at"],
+    )
+    news_validation = validate_news_dataframe(news_df)
+
+    if not news_validation["valid"]:
+        st.error("News dataset validation failed.")
+
+        for error in news_validation["errors"]:
+            st.error(error)
+
+        st.stop()
+
+    st.metric("News articles", len(news_df))
+    st.caption(f"Dataset: {latest_news_file.name}")
+
+    publisher_counts = count_articles_by_publisher(news_df)
+    daily_counts = count_articles_by_day(news_df)
+
+    if not publisher_counts.empty:
+        st.subheader("Coverage by Publisher")
+
+        publisher_chart = px.bar(
+            publisher_counts.head(10),
+            x="domain",
+            y="article_count",
+            labels={
+                "domain": "Publisher",
+                "article_count": "Articles",
+            },
+        )
+        st.plotly_chart(publisher_chart, width="stretch")
+
+    if not daily_counts.empty:
+        st.subheader("News Activity Over Time")
+
+        daily_chart = px.line(
+            daily_counts,
+            x="date",
+            y="article_count",
+            markers=True,
+            labels={
+                "date": "GDELT observation date",
+                "article_count": "Articles",
+            },
+        )
+        st.plotly_chart(daily_chart, width="stretch")
+
+    st.subheader("Collected Article Metadata")
+    st.dataframe(news_df, width="stretch")

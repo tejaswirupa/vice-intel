@@ -39,3 +39,11 @@ dist/
 site/
 .coverage
 htmlcov/
+
+# Locally collected external news datasets
+data/raw/
+data/processed/
+
+# Python bytecode cache
+__pycache__/
+*.py[cod]

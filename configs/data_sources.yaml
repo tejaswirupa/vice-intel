@@ -1,0 +1,81 @@
+# VICE INTEL - Data Source Registry
+# Tracks approved and planned data sources.
+
+version: 1
+
+project:
+  name: "VICE INTEL"
+  description: "GTA VI Intelligence & Analytics Platform"
+
+sources:
+
+  gdelt:
+    name: "GDELT Project"
+    enabled: true
+    status: "planned"
+
+    type: "news_api"
+    endpoint: "https://api.gdeltproject.org/api/v2/doc/doc"
+
+    authentication:
+      required: false
+
+    query:
+      keywords: '"Grand Theft Auto VI" OR "GTA 6" OR "GTA VI"'
+      mode: "ArtList"
+      format: "json"
+      max_records: 50
+      language: "English"
+
+    collection:
+      frequency: "manual"
+      timeout_seconds: 30
+
+    fields:
+      - title
+      - url
+      - domain
+      - seendate
+      - language
+      - sourcecountry
+
+    attribution:
+      required: true
+      name: "The GDELT Project"
+      url: "https://www.gdeltproject.org/"
+
+    storage:
+      raw_directory: "data/raw/gdelt"
+      processed_directory: "data/processed/gdelt"
+
+  rockstar:
+    name: "Rockstar Games Newswire"
+    enabled: false
+    status: "future"
+
+    type: "official_announcements"
+    website: "https://www.rockstargames.com/newswire"
+
+    collection:
+      method: "manual_curated"
+      frequency: "manual"
+
+    notes: >
+      Future source for documenting official GTA VI
+      announcements. Respect website terms and
+      copyrighted content.
+
+  youtube:
+    name: "YouTube Data API"
+    enabled: false
+    status: "future"
+
+    type: "video_metadata"
+    documentation: "https://developers.google.com/youtube/v3"
+
+    authentication:
+      required: true
+
+    notes: >
+      Future connector. Requires an API key and
+      compliance with YouTube API usage policies.
